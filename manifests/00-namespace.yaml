@@ -3,4 +3,4 @@ kind: Namespace
 metadata:
   name: {{NAMESPACE}}
   labels:
-    student: {{STUDENT_ID}}
+    student: "{{STUDENT_ID}}"
