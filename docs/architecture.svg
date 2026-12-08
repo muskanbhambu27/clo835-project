@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 680" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker>
+  </defs>
+  <rect width="1000" height="680" fill="#fff"/>
+  <text x="500" y="26" text-anchor="middle" font-size="18" font-weight="bold">Project 7 - Zero-data-loss app upgrade (namespace upgrade-135054252)</text>
+
+  <rect x="20" y="50" width="130" height="60" rx="8" fill="#eef" stroke="#336"/>
+  <text x="85" y="76" text-anchor="middle">Browser / curl</text>
+  <text x="85" y="94" text-anchor="middle" font-size="11">localhost:30080</text>
+
+  <rect x="170" y="45" width="810" height="620" rx="12" fill="#f8f8f8" stroke="#555" stroke-width="2"/>
+  <text x="185" y="66" font-weight="bold">Kubernetes cluster (kind on Docker host  /  kubeadm on AWS EC2)</text>
+
+  <!-- control plane -->
+  <rect x="190" y="80" width="250" height="240" rx="8" fill="#fff4e0" stroke="#a60"/>
+  <text x="315" y="102" text-anchor="middle" font-weight="bold">Node: control-plane</text>
+  <rect x="205" y="115" width="220" height="30" rx="4" fill="#fff" stroke="#a60"/><text x="315" y="135" text-anchor="middle">kube-apiserver</text>
+  <rect x="205" y="152" width="220" height="30" rx="4" fill="#fff" stroke="#a60"/><text x="315" y="172" text-anchor="middle">etcd</text>
+  <rect x="205" y="189" width="220" height="30" rx="4" fill="#fff" stroke="#a60"/><text x="315" y="209" text-anchor="middle">scheduler + controller-manager</text>
+  <text x="315" y="245" text-anchor="middle" font-size="11">no project pods (no workload=app label)</text>
+  <text x="315" y="265" text-anchor="middle" font-size="11">kind: extraPortMappings 30080 -> host</text>
+  <text x="315" y="285" text-anchor="middle" font-size="11">kube-proxy: NodePort 30080 on every node</text>
+
+  <!-- worker -->
+  <rect x="460" y="80" width="505" height="570" rx="8" fill="#e8f5e8" stroke="#363"/>
+  <text x="712" y="102" text-anchor="middle" font-weight="bold">Node: worker  (label workload=app) - ALL project pods run here</text>
+
+  <rect x="475" y="115" width="475" height="40" rx="6" fill="#fff" stroke="#363"/>
+  <text x="712" y="140" text-anchor="middle">Service notes-app-svc (NodePort 30080 -> 8080)</text>
+
+  <rect x="475" y="175" width="475" height="90" rx="6" fill="#fff" stroke="#363"/>
+  <text x="712" y="193" text-anchor="middle" font-weight="bold">Deployment notes-app (2 replicas, image v1 -> v2)</text>
+  <rect x="495" y="205" width="195" height="48" rx="4" fill="#cfe8ff" stroke="#369"/><text x="592" y="225" text-anchor="middle">Pod notes-app-xxxx #1</text><text x="592" y="243" text-anchor="middle" font-size="11">readiness: /ready (schema_version)</text>
+  <rect x="735" y="205" width="195" height="48" rx="4" fill="#cfe8ff" stroke="#369"/><text x="832" y="225" text-anchor="middle">Pod notes-app-xxxx #2</text><text x="832" y="243" text-anchor="middle" font-size="11">readiness: /ready (schema_version)</text>
+
+  <rect x="475" y="290" width="475" height="40" rx="6" fill="#fff" stroke="#363"/>
+  <text x="712" y="315" text-anchor="middle">Service mysql (ClusterIP :3306)</text>
+
+  <rect x="475" y="350" width="230" height="80" rx="6" fill="#fff" stroke="#363"/>
+  <text x="590" y="370" text-anchor="middle" font-weight="bold">Deployment mysql (1 replica)</text>
+  <rect x="495" y="380" width="190" height="38" rx="4" fill="#ffd9d9" stroke="#933"/><text x="590" y="404" text-anchor="middle">Pod mysql-xxxx (mysql:8.0)</text>
+
+  <rect x="480" y="450" width="220" height="40" rx="6" fill="#fff9c4" stroke="#996"/>
+  <text x="590" y="475" text-anchor="middle">PVC mysql-data-135054252</text>
+
+  <rect x="725" y="350" width="225" height="140" rx="6" fill="#fff" stroke="#363"/>
+  <text x="837" y="370" text-anchor="middle" font-weight="bold">Jobs / helper (mysql client)</text>
+  <text x="837" y="392" text-anchor="middle" font-size="12">migrate-v1, migrate-v2</text>
+  <text x="837" y="410" text-anchor="middle" font-size="12">seed-135054252</text>
+  <text x="837" y="428" text-anchor="middle" font-size="12">backup-135054252-&lt;ts&gt;  (mysqldump)</text>
+  <text x="837" y="446" text-anchor="middle" font-size="12">restore-135054252-&lt;ts&gt;</text>
+  <text x="837" y="470" text-anchor="middle" font-size="12">Pod backup-reader (kubectl cp)</text>
+
+  <rect x="725" y="510" width="225" height="40" rx="6" fill="#fff9c4" stroke="#996"/>
+  <text x="837" y="535" text-anchor="middle">PVC backup-135054252 (dumps)</text>
+
+  <rect x="475" y="575" width="475" height="60" rx="6" fill="#f3e5f5" stroke="#639"/>
+  <text x="712" y="595" text-anchor="middle" font-weight="bold">Config objects</text>
+  <text x="712" y="613" text-anchor="middle" font-size="12">Secret mysql-creds-135054252 | ConfigMaps: db-config, migrations, seed-sql</text>
+  <text x="712" y="628" text-anchor="middle" font-size="11">StorageClass: standard (kind) / local-path (kubeadm)</text>
+
+  <!-- arrows -->
+  <line x1="150" y1="80" x2="475" y2="135" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="712" y1="155" x2="712" y2="175" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="712" y1="265" x2="712" y2="290" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="640" y1="330" x2="590" y2="380" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="837" y1="350" x2="760" y2="330" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="590" y1="418" x2="590" y2="450" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="837" y1="490" x2="837" y2="510" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="440" y1="130" x2="475" y2="130" stroke="#999" stroke-dasharray="4" marker-end="url(#a)"/>
+  <text x="315" y="345" text-anchor="middle" font-size="11" fill="#555">control plane schedules pods onto the worker via nodeSelector workload=app</text>
+</svg>
