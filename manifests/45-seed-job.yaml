@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: seed-{{STUDENT_ID}}
+  namespace: {{NAMESPACE}}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        workload: app
+      containers:
+        - name: seed
+          image: mysql:8.0
+          env:
+            - name: MYSQL_PWD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-creds-{{STUDENT_ID}}
+                  key: MYSQL_ROOT_PASSWORD
+          command: ["bash", "-c"]
+          args:
+            - |
+              set -eu
+              N=$(mysql -h mysql -uroot -N -B notesdb -e "SELECT COUNT(*) FROM notes WHERE author='{{STUDENT_ID}}'")
+              if [ "$N" -ge 20 ]; then echo "already seeded ($N rows)"; exit 0; fi
+              mysql -h mysql -uroot notesdb < /seed/seed.sql
+              echo "seeded rows for {{STUDENT_ID}}: $(mysql -h mysql -uroot -N -B notesdb -e "SELECT COUNT(*) FROM notes WHERE author='{{STUDENT_ID}}'")"
+          volumeMounts:
+            - name: seed
+              mountPath: /seed
+      volumes:
+        - name: seed
+          configMap:
+            name: seed-sql

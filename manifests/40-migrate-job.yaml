@@ -1,0 +1,45 @@
+# Template: rendered with TARGET=1 (migrate-v1) or TARGET=2 (migrate-v2).
+# Applies migrations/00<TARGET>_*.sql ONLY if schema_version is lower than TARGET.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate-v{{TARGET}}
+  namespace: {{NAMESPACE}}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        workload: app
+      containers:
+        - name: migrate
+          image: mysql:8.0
+          env:
+            - name: TARGET
+              value: "{{TARGET}}"
+            - name: MYSQL_PWD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-creds-{{STUDENT_ID}}
+                  key: MYSQL_ROOT_PASSWORD
+          command: ["bash", "-c"]
+          args:
+            - |
+              set -eu
+              until mysqladmin -h mysql -uroot ping --silent; do echo "waiting for mysql"; sleep 2; done
+              CUR=$(mysql -h mysql -uroot -N -B notesdb -e "SELECT MAX(version) FROM schema_version" 2>/dev/null || true)
+              case "$CUR" in ""|NULL) CUR=0;; esac
+              echo "current schema_version=$CUR  target=$TARGET"
+              if [ "$CUR" -ge "$TARGET" ]; then echo "already at or above target - nothing to do"; exit 0; fi
+              F=$(ls /migrations/00${TARGET}_*.sql)
+              echo "applying $F"
+              mysql -h mysql -uroot notesdb < "$F"
+              echo "finished $F, schema_version is now: $(mysql -h mysql -uroot -N -B notesdb -e 'SELECT MAX(version) FROM schema_version')"
+          volumeMounts:
+            - name: migrations
+              mountPath: /migrations
+      volumes:
+        - name: migrations
+          configMap:
+            name: migrations
