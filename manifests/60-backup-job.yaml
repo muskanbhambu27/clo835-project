@@ -1,0 +1,38 @@
+# Template: render with TS set (export TS=$(date +%Y%m%d-%H%M%S)). Dump file: /backup/notesdb-<TS>.sql
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: backup-{{STUDENT_ID}}-{{TS}}
+  namespace: {{NAMESPACE}}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        workload: app
+      containers:
+        - name: backup
+          image: mysql:8.0
+          env:
+            - name: MYSQL_PWD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-creds-{{STUDENT_ID}}
+                  key: MYSQL_ROOT_PASSWORD
+          command: ["bash", "-c"]
+          args:
+            - |
+              set -eu
+              F=/backup/notesdb-{{TS}}.sql
+              mysqldump -h mysql -uroot --single-transaction --skip-extended-insert --databases notesdb > "$F"
+              ls -l "$F"
+              echo "notes rows in dump: $(grep -c '^INSERT INTO `notes`' "$F")"
+              echo "schema_version rows in dump: $(grep -c '^INSERT INTO `schema_version`' "$F")"
+          volumeMounts:
+            - name: backup
+              mountPath: /backup
+      volumes:
+        - name: backup
+          persistentVolumeClaim:
+            claimName: backup-{{STUDENT_ID}}

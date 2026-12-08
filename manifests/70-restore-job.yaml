@@ -1,0 +1,40 @@
+# Template: render with TS (job name) and DUMP_FILE (e.g. notesdb-20261207-153000.sql) set.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: restore-{{STUDENT_ID}}-{{TS}}
+  namespace: {{NAMESPACE}}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        workload: app
+      containers:
+        - name: restore
+          image: mysql:8.0
+          env:
+            - name: MYSQL_PWD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-creds-{{STUDENT_ID}}
+                  key: MYSQL_ROOT_PASSWORD
+          command: ["bash", "-c"]
+          args:
+            - |
+              set -eu
+              F=/backup/{{DUMP_FILE}}
+              test -s "$F" || { echo "dump $F missing or empty"; exit 1; }
+              echo "replaying $F"
+              mysql -h mysql -uroot < "$F"
+              mysql -h mysql -uroot notesdb -e "UPDATE schema_version SET version = 1"
+              mysql -h mysql -uroot notesdb -e "SELECT COUNT(*) AS total_rows, COUNT(body) AS non_null_body FROM notes; SELECT version AS schema_version FROM schema_version"
+          volumeMounts:
+            - name: backup
+              mountPath: /backup
+              readOnly: true
+      volumes:
+        - name: backup
+          persistentVolumeClaim:
+            claimName: backup-{{STUDENT_ID}}
