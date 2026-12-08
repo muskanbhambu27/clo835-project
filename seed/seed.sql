@@ -1,0 +1,22 @@
+-- Seed data. {{STUDENT_ID}} is replaced from params.env by bootstrap.sh before it is loaded.
+INSERT INTO notes (author, body) VALUES
+('{{STUDENT_ID}}', 'Seed note 01 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 02 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 03 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 04 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 05 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 06 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 07 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 08 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 09 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 10 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 11 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 12 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 13 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 14 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 15 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 16 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 17 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 18 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 19 from {{STUDENT_ID}}'),
+('{{STUDENT_ID}}', 'Seed note 20 from {{STUDENT_ID}}');
