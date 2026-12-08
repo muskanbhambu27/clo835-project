@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: db-config
+  namespace: {{NAMESPACE}}
+data:
+  DB_NAME: notesdb
+  STUDENT_ID: "{{STUDENT_ID}}"

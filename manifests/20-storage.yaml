@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-data-{{STUDENT_ID}}
+  namespace: {{NAMESPACE}}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: {{STORAGE_CLASS}}
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backup-{{STUDENT_ID}}
+  namespace: {{NAMESPACE}}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: {{STORAGE_CLASS}}
+  resources:
+    requests:
+      storage: 1Gi
