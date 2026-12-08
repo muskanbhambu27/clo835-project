@@ -1,0 +1,28 @@
+# CI only builds and pushes images. It never talks to a cluster (no kubectl here).
+name: build-and-push-images
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", ".github/workflows/**", "params.env"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load IMAGE_REPO from params.env
+        run: grep -E '^IMAGE_REPO=' params.env | sed 's/[[:space:]]*#.*//' >> "$GITHUB_ENV"
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: app/v1
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_REPO }}:v1
+      - uses: docker/build-push-action@v6
+        with:
+          context: app/v2
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_REPO }}:v2
