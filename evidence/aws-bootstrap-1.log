@@ -1,0 +1,51 @@
+
+==> 1/9 cluster
+
+==> 2/9 namespace upgrade-135054252
+namespace/upgrade-135054252 created
+
+==> 3/9 secret mysql-creds-135054252 (random passwords, never stored in git)
+secret/mysql-creds-135054252 created
+
+==> 4/9 config, migrations ConfigMap, seed ConfigMap, storage
+configmap/db-config created
+configmap/migrations created
+configmap/seed-sql created
+persistentvolumeclaim/mysql-data-135054252 created
+persistentvolumeclaim/backup-135054252 created
+
+==> 5/9 MySQL
+deployment.apps/mysql created
+service/mysql created
+Waiting for deployment "mysql" rollout to finish: 0 of 1 updated replicas are available...
+deployment "mysql" successfully rolled out
+
+==> 6/9 migrate-v1
+job.batch/migrate-v1 created
+job.batch/migrate-v1 condition met
+mysqld is alive
+current schema_version=0  target=1
+applying /migrations/001_init.sql
+finished /migrations/001_init.sql, schema_version is now: 1
+
+==> 7/9 seed rows for 135054252
+job.batch/seed-135054252 created
+job.batch/seed-135054252 condition met
+seeded rows for 135054252: 20
+
+==> 8/9 app v1 + backup-reader helper pod
+deployment.apps/notes-app created
+service/notes-app-svc created
+pod/backup-reader created
+Waiting for deployment "notes-app" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "notes-app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "notes-app" successfully rolled out
+pod/backup-reader condition met
+
+==> 9/9 wait for v1 to answer on http://localhost:30080
+<!doctype html><title>Served by 135054252 - app v1 - schema v1</title>
+<h1>Served by 135054252 - app v1 - schema v1</h1>
+total_rows	non_null_body	schema_version
+20	20	1
+
+DONE in 50s

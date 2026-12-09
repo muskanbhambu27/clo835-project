@@ -1,0 +1,1215 @@
+Script started on 2026-12-09 06:15:01+00:00 [TERM="xterm-256color" TTY="/dev/pts/1" COLUMNS="120" LINES="30"]
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mkubectl get all,pvc,secret,cm -n $NAMESPACE[27m
+[7mkubectl get pods -n $NAMESPACE -o wide[27m
+[7mcurl -s localhost:$APP_PORT | head -3[27m
+[7m./rowcount.sh[27m[A[A[A]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ kubectl get all,pvc,secret,cm -n $NAMESPACE
+kubectl get pods -n $NAMESPACE -o wide
+curl -s localhost:$APP_PORT | head -3
+./rowcount.sh
+[?2004lNAME                             READY   STATUS      RESTARTS   AGE
+pod/backup-reader                1/1     Running     0          36s
+pod/migrate-v1-vmd9r             0/1     Completed   0          43s
+pod/mysql-7ff5c978bb-zhsq7       1/1     Running     0          65s
+pod/notes-app-5c48dc6746-szb9j   1/1     Running     0          36s
+pod/notes-app-5c48dc6746-zg2sp   1/1     Running     0          36s
+pod/seed-135054252-rq2nl         0/1     Completed   0          40s
+
+NAME                    TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/mysql           ClusterIP   10.100.208.151   <none>        3306/TCP       65s
+service/notes-app-svc   NodePort    10.103.28.247    <none>        80:30080/TCP   36s
+
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/mysql       1/1     1            1           65s
+deployment.apps/notes-app   2/2     2            2           36s
+
+NAME                                   DESIRED   CURRENT   READY   AGE
+replicaset.apps/mysql-7ff5c978bb       1         1         1       65s
+replicaset.apps/notes-app-5c48dc6746   2         2         2       36s
+
+NAME                       STATUS     COMPLETIONS   DURATION   AGE
+job.batch/migrate-v1       Complete   1/1           3s         43s
+job.batch/seed-135054252   Complete   1/1           4s         40s
+
+NAME                                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/backup-135054252       Bound    pvc-f89a3ddf-92c2-4826-9940-b7b82dc43183   1Gi        RWO            local-path     <unset>                 65s
+persistentvolumeclaim/mysql-data-135054252   Bound    pvc-e6a0908f-ae76-4d1d-b98a-aaf8335e5435   1Gi        RWO            local-path     <unset>                 65s
+
+NAME                           TYPE     DATA   AGE
+secret/mysql-creds-135054252   Opaque   3      65s
+
+NAME                         DATA   AGE
+configmap/db-config          2      65s
+configmap/kube-root-ca.crt   1      66s
+configmap/migrations         2      65s
+configmap/seed-sql           1      65s
+NAME                         READY   STATUS      RESTARTS   AGE   IP            NODE          NOMINATED NODE   READINESS GATES
+backup-reader                1/1     Running     0          37s   10.244.1.38   workernode1   <none>           <none>
+migrate-v1-vmd9r             0/1     Completed   0          44s   10.244.1.33   workernode1   <none>           <none>
+mysql-7ff5c978bb-zhsq7       1/1     Running     0          66s   10.244.1.32   workernode1   <none>           <none>
+notes-app-5c48dc6746-szb9j   1/1     Running     0          37s   10.244.1.35   workernode1   <none>           <none>
+notes-app-5c48dc6746-zg2sp   1/1     Running     0          37s   10.244.1.36   workernode1   <none>           <none>
+seed-135054252-rq2nl         0/1     Completed   0          41s   10.244.1.34   workernode1   <none>           <none>
+<!doctype html><title>Served by 135054252 - app v1 - schema v1</title>
+<h1>Served by 135054252 - app v1 - schema v1</h1>
+<p>20 notes</p>
+total_rows	non_null_body	schema_version
+20	20	1
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mcurl -X POST -d "author=instructor&text=hello" localhost:30080/add[27m
+[7m./rowcount.sh[27m[A]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ curl -X POST -d "author=instructor&text=hello" localhost:30080/add
+./rowcount.sh
+[?2004l<!doctype html>
+<html lang=en>
+<title>Redirecting...</title>
+<h1>Redirecting...</h1>
+<p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link.
+total_rows	non_null_body	schema_version
+21	21	1
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mexport TS=$(date +%Y%m%d-%H%M%S); export BACKUP_TS=$TS[27m
+[7mrender manifests/60-backup-job.yaml | kubectl apply -f -[27m
+[7mkubectl wait -n $NAMESPACE --for=condition=complete job/backup-$STUDENT_ID-$TS --timeout=120s[27m
+[7mkubectl logs -n $NAMESPACE job/backup-$STUDENT_ID-$TS[27m[A[A[Aexport TS=$(date +%Y%m%d-%H%M%S); export BACKUP_TS=$TS
+render manifests/60-backup-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/backup-$STUDENT_ID-$TS --timeout=120s
+kubectl logs -n $NAMESPACE job/backup-$STUDENT_ID-$TS
+[?2004l  
+
+Raster3D 3.0-8
+ Unfamiliar switch: manifests/60
+
+ Usage:
+   input from stdin; output mode controlled from command line 
+
+     render [-png [outfile]]       PNG image to stdout (default) or file
+     render -jpeg [outfile]        JPEG image to stdout (default) or file
+     render -avs                   AVS image to stdout
+     render -tiff [outfile]        output to TIFF file (defaults to render.tif)
+
+ Options:
+   these over-ride contents of input stream header records 
+
+    -aa                   anti-aliasing (SCHEME 4)
+    -alpha                alpha channel in output image (SCHEME 0)
+    -bg white|black|<col> set background color (<col> is hex #RRGGBB)
+    -debug                verbose output while running
+    -draft                no anti-aliasing (SCHEME 1)
+    -fontscale FF         multiplier for libgd font size [default 1.0]
+    -gamma GG             gamma correction applied to output image
+    -invert               invert y axis
+    -labels               pass labels to libgd to composite with molecular image
+    -quality QQ           0 < QQ < 95  jpeg compression [default 90]
+    -[no]shadow           enable or disable shadowing
+    -size HHHxVVV         specify size of output image in pixels
+    -transparent          same as -alpha (SCHEME 0)
+    -zoom ZZ[%]           rescale image by ZZ      
+error: no objects passed to apply
+Error from server (NotFound): jobs.batch "backup-135054252-20261209-061526" not found
+error: error from server (NotFound): jobs.batch "backup-135054252-20261209-061526" not found in namespace "upgrade-135054252"
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7msource ./lib.sh[27m
+[7mtype render[27m
+[7mecho $NAMESPACE $BACKUP_TS[27m[A[A]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ source ./lib.sh
+type render
+echo $NAMESPACE $BACKUP_TS
+[?2004lrender is a function
+render () 
+{ 
+    sed -e "s|{{STUDENT_ID}}|${STUDENT_ID}|g" -e "s|{{NAMESPACE}}|${NAMESPACE}|g" -e "s|{{DOCKERHUB_USER}}|${DOCKERHUB_USER}|g" -e "s|{{IMAGE_REPO}}|${IMAGE_REPO}|g" -e "s|{{STORAGE_CLASS}}|${STORAGE_CLASS}|g" -e "s|{{TS}}|${TS:-}|g" -e "s|{{TARGET}}|${TARGET:-}|g" -e "s|{{DUMP_FILE}}|${DUMP_FILE:-}|g" "$@"
+}
+upgrade-135054252 20261209-061526
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mexport TS=$(date +%Y%m%d-%H%M%S); export BACKUP_TS=$TS[27m
+[7mrender manifests/60-backup-job.yaml | kubectl apply -f -[27m
+[7mkubectl wait -n $NAMESPACE --for=condition=complete job/backup-$STUDENT_ID-$TS --timeout=120s[27m
+[7mkubectl logs -n $NAMESPACE job/backup-$STUDENT_ID-$TS[27m[A[A[Aexport TS=$(date +%Y%m%d-%H%M%S); export BACKUP_TS=$TS
+render manifests/60-backup-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/backup-$STUDENT_ID-$TS --timeout=120s
+kubectl logs -n $NAMESPACE job/backup-$STUDENT_ID-$TS
+[?2004ljob.batch/backup-135054252-20261209-061548 created
+job.batch/backup-135054252-20261209-061548 condition met
+-rw-r--r-- 1 root root 4805 Dec  9 06:15 /backup/notesdb-20261209-061548.sql
+notes rows in dump: 21
+schema_version rows in dump: 1
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mkubectl exec -n $NAMESPACE backup-reader -- grep -c '^INSERT INTO `notes`' /backup/n[27m[7mo[27m[7mtesdb-$TS.sql [27m
+[7mkubectl exec -n $NAMESPACE backup-reader -- grep -i 'instructor' /backup/notesdb-$TS.sql[27m
+[7mkubectl cp -n $NAMESPACE backup-reader:/backup/notesdb-$TS.sql ./notesdb-$TS.sql[27m[A[A[A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Ckubectl exec -n $NAMESPACE backup-reader -- grep -c '^INSERT INTO `notes`' /backup/notesdb-$TS.sql
+kubectl exec -n $NAMESPACE backup-reader -- grep -i 'instructor' /backup/notesdb-$TS.sql
+kubectl cp -n $NAMESPACE backup-reader:/backup/notesdb-$TS.sql ./notesdb-$TS.sql
+[?2004l21
+INSERT INTO `notes` VALUES (21,'instructor','hello','2026-12-09 06:15:17');
+tar: removing leading '/' from member names
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mkubectl delete job -n $NAMESPACE migrate-v2 --ignore-not-found[27m
+[7mTARGET=2 render manifests/40-migrate-job.yaml | kubectl apply -f -[27m
+[7mkubectl wait -n $NAMESPACE --for=condition=complete job/migrate-v2 --timeout=180s[27m[A[A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Ckubectl delete job -n $NAMESPACE migrate-v2 --ignore-not-found
+TARGET=2 render manifests/40-migrate-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/migrate-v2 --timeout=180s
+[?2004ljob.batch/migrate-v2 created
+job.batch/migrate-v2 condition met
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mkubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO[27m[7m:[27m[7mv2 [27m
+[7mkubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s[27m[A[Akubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v2
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s
+[?2004ldeployment.apps/notes-app image updated
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "notes-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "notes-app" rollout to finish: 1 old replicas are pending termination...
+deployment "notes-app" successfully rolled out
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7m./rowcount.sh[27m
+[7mkubectl exec -n $NAMESPACE deploy/mysql -- bash -c 'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; mysql -uroot notesdb -e "SE[27m[7mL[27m[7mECT id,author,content FROM notes WHERE id>10 AND content IS NULL LIMIT 5; SELECT COUNT(*) AS rows_with_null_content FRO[27m[7mM[27m[7m notes WHERE content IS NULL;"'[27m[A[A[A]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ ./rowcount.sh
+kubectl exec -n $NAMESPACE deploy/mysql -- bash -c 'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; mysql -uroot notesdb -e "SELECT id,author,content FROM notes WHERE id>10 AND content IS NULL LIMIT 5; SELECT COUNT(*) AS rows_with_null_content FROM notes WHERE content IS NULL;"'
+[?2004ltotal_rows	non_null_content	schema_version
+21	10	2
+id	author	content
+11	135054252	NULL
+12	135054252	NULL
+13	135054252	NULL
+14	135054252	NULL
+15	135054252	NULL
+rows_with_null_content
+11
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7m./rowcount.sh[27m
+[7mkubectl rollout resume -n $NAMESPACE deployment/notes-app 2>/dev/null || true[27m
+[7mkubectl rollout undo -n $NAMESPACE deployment/notes-app[27m
+[7mkubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=60s[27m[A[A[A./rowcount.sh
+kubectl rollout resume -n $NAMESPACE deployment/notes-app 2>/dev/null || true
+kubectl rollout undo -n $NAMESPACE deployment/notes-app
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=60s
+[?2004ltotal_rows	non_null_content	schema_version
+21	10	2
+Warning: resource deployments/notes-app was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/notes-app rolled back
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+error: timed out waiting for the condition
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mkubectl scale -n $NAMESPACE deployment/notes-app --replicas=0[27m
+[7muntil [ -z "$(kubectl get pods -n $NAMESPACE -l app=notes-app -o name)" ]; do sleep 2; done[27m
+[7mexport DUMP_FILE=notesdb-$BACKUP_TS.sql[27m
+[7mkubectl exec -n $NAMESPACE backup-reader -- ls -l /backup[27m[A[A[Akubectl scale -n $NAMESPACE deployment/notes-app --replicas=0
+until [ -z "$(kubectl get pods -n $NAMESPACE -l app=notes-app -o name)" ]; do sleep 2; done
+export DUMP_FILE=notesdb-$BACKUP_TS.sql
+kubectl exec -n $NAMESPACE backup-reader -- ls -l /backup
+[?2004ldeployment.apps/notes-app scaled
+total 8
+-rw-r--r--    1 root     root          4805 Dec  9 06:15 notesdb-20261209-061548.sql
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mexport TS=$(date +%Y%m%d-%H%M%S)[27m
+[7mrender manifests/70-restore-job.yaml | kubectl apply -f -[27m
+[7mkubectl wait -n $NAMESPACE --for=condition=complete job/restore-$STUDENT_ID-$TS --timeout=180s[27m
+[7mkubectl logs -n $NAMESPACE job/restore-$STUDENT_ID-$TS[27m[A[A[Aexport TS=$(date +%Y%m%d-%H%M%S)
+render manifests/70-restore-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/restore-$STUDENT_ID-$TS --timeout=180s
+kubectl logs -n $NAMESPACE job/restore-$STUDENT_ID-$TS
+[?2004ljob.batch/restore-135054252-20261209-062016 created
+job.batch/restore-135054252-20261209-062016 condition met
+replaying /backup/notesdb-20261209-061548.sql
+total_rows	non_null_body
+21	21
+schema_version
+1
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mkubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO[27m[7m:[27m[7mv1 [27m
+[7mkubectl scale -n $NAMESPACE deployment/notes-app --replicas=2[27m
+[7mkubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s[27m
+[7m./rowcount.sh[27m
+[7mcurl -s localhost:$APP_PORT | head -3[27m
+[7mkubectl rollout history -n $NAMESPACE deployment/notes-app[27m[A[A[A[A[A[Akubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v1
+kubectl scale -n $NAMESPACE deployment/notes-app --replicas=2
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s
+./rowcount.sh
+curl -s localhost:$APP_PORT | head -3
+kubectl rollout history -n $NAMESPACE deployment/notes-[7mkubectl rollout history -n $NAMESPACE deployment/notes-app[27m[A[A[A[A[A[Akubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v1
+kubectl scale -n $NAMESPACE deployment/notes-app --replicas=2
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s
+./rowcount.sh
+curl -s localhost:$APP_PORT | head -3
+kubectl rollout history -n $NAMESPACE deployment/notes-app
+[?2004ldeployment.apps/notes-app scaled
+Waiting for deployment "notes-app" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "notes-app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "notes-app" successfully rolled out
+total_rows	non_null_body	schema_version
+21	21	1
+deployment.apps/notes-app 
+REVISION  CHANGE-CAUSE
+2         <none>
+3         <none>
+
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ exit
+[?2004lexit
+upgrade-135054252 135054252 mmuskan24 clo835-project
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mls -l evidence/[27mls -l evidence/
+[?2004ltotal 28
+-rw-rw-r-- 1 ubuntu ubuntu  1656 Dec  9 03:45 aws-bootstrap-1.log
+-rw-rw-r-- 1 ubuntu docker  1656 Dec  9 06:14 aws-bootstrap-2.log
+-rw-rw-r-- 1 ubuntu ubuntu 17009 Dec  9 06:20 runbook-pass-1.log
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ clear
+[?2004l[H[2J[3J[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7msource ./lib.sh[27m
+[7mscript -q evidence/runbook-pass-1.log[27m
+[7msource ./lib.sh[27m
+[7mecho $NAMESPACE $STUDENT_ID $DOCKERHUB_USER $IMAGE_REPO[27m[A[A[A[10Pclear
+[K
+[K
+[K[A[A[A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Csource ./lib.sh
+script -q evidence/runbook-pass-1.log
+source ./lib.sh
+echo $NAMESPACE $STUDENT_ID $DOCKERHUB_USER $IMAGE_REPO[A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[1P[1@2
+
+
+[?2004l[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mkubectl get all,pvc,secret,cm -n $NAMESPACE[27m
+[7mkubectl get pods -n $NAMESPACE -o wide[27m
+[7mcurl -s localhost:$APP_PORT | head -3[27m
+[7m./rowcount.sh[27m[A[A[A]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ kubectl get all,pvc,secret,cm -n $NAMESPACE
+kubectl get pods -n $NAMESPACE -o wide
+curl -s localhost:$APP_PORT | head -3
+./rowcount.sh
+[?2004lNAME                                          READY   STATUS      RESTARTS   AGE
+pod/backup-135054252-20261209-061548-dwskk    0/1     Completed   0          7m26s
+pod/backup-reader                             1/1     Running     0          8m42s
+pod/migrate-v1-vmd9r                          0/1     Completed   0          8m49s
+pod/migrate-v2-b9v69                          0/1     Completed   0          6m55s
+pod/mysql-7ff5c978bb-zhsq7                    1/1     Running     0          9m11s
+pod/notes-app-5c48dc6746-6ljg7                1/1     Running     0          2m46s
+pod/notes-app-5c48dc6746-zd77x                1/1     Running     0          2m46s
+pod/restore-135054252-20261209-062016-7cj8f   0/1     Completed   0          2m58s
+pod/seed-135054252-rq2nl                      0/1     Completed   0          8m46s
+
+NAME                    TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/mysql           ClusterIP   10.100.208.151   <none>        3306/TCP       9m11s
+service/notes-app-svc   NodePort    10.103.28.247    <none>        80:30080/TCP   8m42s
+
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/mysql       1/1     1            1           9m11s
+deployment.apps/notes-app   2/2     2            2           8m42s
+
+NAME                                   DESIRED   CURRENT   READY   AGE
+replicaset.apps/mysql-7ff5c978bb       1         1         1       9m11s
+replicaset.apps/notes-app-5c48dc6746   2         2         2       8m42s
+replicaset.apps/notes-app-74b76f674c   0         0         0       6m14s
+
+NAME                                          STATUS     COMPLETIONS   DURATION   AGE
+job.batch/backup-135054252-20261209-061548    Complete   1/1           3s         7m26s
+job.batch/migrate-v1                          Complete   1/1           3s         8m49s
+job.batch/migrate-v2                          Complete   1/1           33s        6m55s
+job.batch/restore-135054252-20261209-062016   Complete   1/1           3s         2m58s
+job.batch/seed-135054252                      Complete   1/1           4s         8m46s
+
+NAME                                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/backup-135054252       Bound    pvc-f89a3ddf-92c2-4826-9940-b7b82dc43183   1Gi        RWO            local-path     <unset>                 9m11s
+persistentvolumeclaim/mysql-data-135054252   Bound    pvc-e6a0908f-ae76-4d1d-b98a-aaf8335e5435   1Gi        RWO            local-path     <unset>                 9m11s
+
+NAME                           TYPE     DATA   AGE
+secret/mysql-creds-135054252   Opaque   3      9m11s
+
+NAME                         DATA   AGE
+configmap/db-config          2      9m11s
+configmap/kube-root-ca.crt   1      9m12s
+configmap/migrations         2      9m11s
+configmap/seed-sql           1      9m11s
+NAME                                      READY   STATUS      RESTARTS   AGE     IP            NODE          NOMINATED NODE   READINESS GATES
+backup-135054252-20261209-061548-dwskk    0/1     Completed   0          7m26s   10.244.1.39   workernode1   <none>           <none>
+backup-reader                             1/1     Running     0          8m42s   10.244.1.38   workernode1   <none>           <none>
+migrate-v1-vmd9r                          0/1     Completed   0          8m49s   10.244.1.33   workernode1   <none>           <none>
+migrate-v2-b9v69                          0/1     Completed   0          6m55s   10.244.1.40   workernode1   <none>           <none>
+mysql-7ff5c978bb-zhsq7                    1/1     Running     0          9m11s   10.244.1.32   workernode1   <none>           <none>
+notes-app-5c48dc6746-6ljg7                1/1     Running     0          2m46s   10.244.1.45   workernode1   <none>           <none>
+notes-app-5c48dc6746-zd77x                1/1     Running     0          2m46s   10.244.1.46   workernode1   <none>           <none>
+restore-135054252-20261209-062016-7cj8f   0/1     Completed   0          2m58s   10.244.1.44   workernode1   <none>           <none>
+seed-135054252-rq2nl                      0/1     Completed   0          8m46s   10.244.1.34   workernode1   <none>           <none>
+<!doctype html><title>Served by 135054252 - app v1 - schema v1</title>
+<h1>Served by 135054252 - app v1 - schema v1</h1>
+<p>21 notes</p>
+total_rows	non_null_body	schema_version
+21	21	1
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mcurl -X POST -d "author=instructor&text=hello" localhost:30080/add[27m
+[7m./rowcount.sh[27m[A]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ curl -X POST -d "author=instructor&text=hello" localhost:30080/add
+./rowcount.sh
+[?2004l<!doctype html>
+<html lang=en>
+<title>Redirecting...</title>
+<h1>Redirecting...</h1>
+<p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link.
+total_rows	non_null_body	schema_version
+22	22	1
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mexport TS=$(date +%Y%m%d-%H%M%S); export BACKUP_TS=$TS[27m
+[7mrender manifests/60-backup-job.yaml | kubectl apply -f -[27m
+[7mkubectl wait -n $NAMESPACE --for=condition=complete job/backup-$STUDENT_ID-$TS --timeout=120s[27m
+[7mkubectl logs -n $NAMESPACE job/backup-$STUDENT_ID-$TS[27m[A[A[Aexport TS=$(date +%Y%m%d-%H%M%S); export BACKUP_TS=$TS
+render manifests/60-backup-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/backup-$STUDENT_ID-$TS --timeout=120s
+kubectl logs -n $NAMESPACE job/backup-$STUDENT_ID-$TS
+[?2004l  
+
+Raster3D 3.0-8
+ Unfamiliar switch: manifests/60
+
+ Usage:
+   input from stdin; output mode controlled from command line 
+
+     render [-png [outfile]]       PNG image to stdout (default) or file
+     render -jpeg [outfile]        JPEG image to stdout (default) or file
+     render -avs                   AVS image to stdout
+     render -tiff [outfile]        output to TIFF file (defaults to render.tif)
+
+ Options:
+   these over-ride contents of input stream header records 
+
+    -aa                   anti-aliasing (SCHEME 4)
+    -alpha                alpha channel in output image (SCHEME 0)
+    -bg white|black|<col> set background color (<col> is hex #RRGGBB)
+    -debug                verbose output while running
+    -draft                no anti-aliasing (SCHEME 1)
+    -fontscale FF         multiplier for libgd font size [default 1.0]
+    -gamma GG             gamma correction applied to output image
+    -invert               invert y axis
+    -labels               pass labels to libgd to composite with molecular image
+    -quality QQ           0 < QQ < 95  jpeg compression [default 90]
+    -[no]shadow           enable or disable shadowing
+    -size HHHxVVV         specify size of output image in pixels
+    -transparent          same as -alpha (SCHEME 0)
+    -zoom ZZ[%]           rescale image by ZZ      
+error: no objects passed to apply
+Error from server (NotFound): jobs.batch "backup-135054252-20261209-062422" not found
+error: error from server (NotFound): jobs.batch "backup-135054252-20261209-062422" not found in namespace "upgrade-135054252"
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7msource ./lib.sh[27m
+[7mtype render[27m
+[7mecho $NAMESPACE $BACKUP_TS[27m[A[A]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ source ./lib.sh
+type render
+echo $NAMESPACE $BACKUP_TS
+[?2004lrender is a function
+render () 
+{ 
+    sed -e "s|{{STUDENT_ID}}|${STUDENT_ID}|g" -e "s|{{NAMESPACE}}|${NAMESPACE}|g" -e "s|{{DOCKERHUB_USER}}|${DOCKERHUB_USER}|g" -e "s|{{IMAGE_REPO}}|${IMAGE_REPO}|g" -e "s|{{STORAGE_CLASS}}|${STORAGE_CLASS}|g" -e "s|{{TS}}|${TS:-}|g" -e "s|{{TARGET}}|${TARGET:-}|g" -e "s|{{DUMP_FILE}}|${DUMP_FILE:-}|g" "$@"
+}
+upgrade-135054252 20261209-062422
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mexport TS=$(date +%Y%m%d-%H%M%S); export BACKUP_TS=$TS[27m
+[7mrender manifests/60-backup-job.yaml | kubectl apply -f -[27m
+[7mkubectl wait -n $NAMESPACE --for=condition=complete job/backup-$STUDENT_ID-$TS --timeout=120s[27m
+[7mkubectl logs -n $NAMESPACE job/backup-$STUDENT_ID-$TS[27m[A[A[Aexport TS=$(date +%Y%m%d-%H%M%S); export BACKUP_TS=$TS
+render manifests/60-backup-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/backup-$STUDENT_ID-$TS --timeout=120s
+kubectl logs -n $NAMESPACE job/backup-$STUDENT_ID-$TS
+[?2004ljob.batch/backup-135054252-20261209-062458 created
+job.batch/backup-135054252-20261209-062458 condition met
+-rw-r--r-- 1 root root 4881 Dec  9 06:24 /backup/notesdb-20261209-062458.sql
+notes rows in dump: 22
+schema_version rows in dump: 1
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mkubectl exec -n $NAMESPACE backup-reader -- grep -c '^INSERT INTO `notes`' /backup/n[27m[7mo[27m[7mtesdb-$TS.sql [27m
+[7mkubectl exec -n $NAMESPACE backup-reader -- grep -i 'instructor' /backup/notesdb-$TS.sql[27m
+[7mkubectl cp -n $NAMESPACE backup-reader:/backup/notesdb-$TS.sql ./notesdb-$TS.sql[27m[A[A[A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Ckubectl exec -n $NAMESPACE backup-reader -- grep -c '^INSERT INTO `notes`' /backup/notesdb-$TS.sql
+kubectl exec -n $NAMESPACE backup-reader -- grep -i 'instructor' /backup/notesdb-$TS.sql
+kubectl cp -n $NAMESPACE backup-reader:/backup/notesdb-$TS.sql ./notesdb-$TS.sql
+[?2004l22
+INSERT INTO `notes` VALUES (21,'instructor','hello','2026-12-09 06:15:17');
+INSERT INTO `notes` VALUES (22,'instructor','hello','2026-12-09 06:23:29');
+tar: removing leading '/' from member names
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mkubectl delete job -n $NAMESPACE migrate-v2 --ignore-not-found[27m
+[7mTARGET=2 render manifests/40-migrate-job.yaml | kubectl apply -f -[27m
+[7mkubectl wait -n $NAMESPACE --for=condition=complete job/migrate-v2 --timeout=180s[27m[A[A[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Ckubectl delete job -n $NAMESPACE migrate-v2 --ignore-not-found
+TARGET=2 render manifests/40-migrate-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/migrate-v2 --timeout=180s
+[?2004ljob.batch "migrate-v2" deleted from upgrade-135054252 namespace
+job.batch/migrate-v2 created
+job.batch/migrate-v2 condition met
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mkubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO[27m[7m:[27m[7mv2 [27m
+[7mkubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s[27m[A[Akubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v2
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s
+[?2004ldeployment.apps/notes-app image updated
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "notes-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "notes-app" rollout to finish: 1 old replicas are pending termination...
+deployment "notes-app" successfully rolled out
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7m./rowcount.sh[27m
+[7mkubectl exec -n $NAMESPACE deploy/mysql -- bash -c 'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; mysql -uroot notesdb -e "SE[27m[7mL[27m[7mECT id,author,content FROM notes WHERE id>10 AND content IS NULL LIMIT 5; SELECT COUNT(*) AS rows_with_null_content FRO[27m[7mM[27m[7m notes WHERE content IS NULL;"'[27m[A[A[A]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ ./rowcount.sh
+kubectl exec -n $NAMESPACE deploy/mysql -- bash -c 'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; mysql -uroot notesdb -e "SELECT id,author,content FROM notes WHERE id>10 AND content IS NULL LIMIT 5; SELECT COUNT(*) AS rows_with_null_content FROM notes WHERE content IS NULL;"'
+[?2004ltotal_rows	non_null_content	schema_version
+22	10	2
+id	author	content
+11	135054252	NULL
+12	135054252	NULL
+13	135054252	NULL
+14	135054252	NULL
+15	135054252	NULL
+rows_with_null_content
+12
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7m./rowcount.sh[27m
+[7mkubectl rollout resume -n $NAMESPACE deployment/notes-app 2>/dev/null || true[27m
+[7mkubectl rollout undo -n $NAMESPACE deployment/notes-app[27m
+[7mkubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=60s[27m[A[A[A./rowcount.sh
+kubectl rollout resume -n $NAMESPACE deployment/notes-app 2>/dev/null || true
+kubectl rollout undo -n $NAMESPACE deployment/notes-app
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=60s
+[?2004ltotal_rows	non_null_content	schema_version
+22	10	2
+Warning: resource deployments/notes-app was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/notes-app rolled back
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+error: timed out waiting for the condition
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mkubectl scale -n $NAMESPACE deployment/notes-app --replicas=0[27m
+[7muntil [ -z "$(kubectl get pods -n $NAMESPACE -l app=notes-app -o name)" ]; do sleep 2; done[27m
+[7mexport DUMP_FILE=notesdb-$BACKUP_TS.sql[27m
+[7mkubectl exec -n $NAMESPACE backup-reader -- ls -l /backup[27m[A[A[Akubectl scale -n $NAMESPACE deployment/notes-app --replicas=0
+until [ -z "$(kubectl get pods -n $NAMESPACE -l app=notes-app -o name)" ]; do sleep 2; done
+export DUMP_FILE=notesdb-$BACKUP_TS.sql
+kubectl exec -n $NAMESPACE backup-reader -- ls -l /backup
+[?2004ldeployment.apps/notes-app scaled
+total 16
+-rw-r--r--    1 root     root          4805 Dec  9 06:15 notesdb-20261209-061548.sql
+-rw-r--r--    1 root     root          4881 Dec  9 06:24 notesdb-20261209-062458.sql
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mexport TS=$(date +%Y%m%d-%H%M%S)[27m
+[7mrender manifests/70-restore-job.yaml | kubectl apply -f -[27m
+[7mkubectl wait -n $NAMESPACE --for=condition=complete job/restore-$STUDENT_ID-$TS --timeout=180s[27m
+[7mkubectl logs -n $NAMESPACE job/restore-$STUDENT_ID-$TS[27m[A[A[Aexport TS=$(date +%Y%m%d-%H%M%S)
+render manifests/70-restore-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/restore-$STUDENT_ID-$TS --timeout=180s
+kubectl logs -n $NAMESPACE job/restore-$STUDENT_ID-$TS
+[?2004ljob.batch/restore-135054252-20261209-062755 created
+job.batch/restore-135054252-20261209-062755 condition met
+replaying /backup/notesdb-20261209-062458.sql
+total_rows	non_null_body
+22	22
+schema_version
+1
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mkubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO[27m[7m:[27m[7mv1 [27m
+[7mkubectl scale -n $NAMESPACE deployment/notes-app --replicas=2[27m
+[7mkubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s[27m
+[7m./rowcount.sh[27m
+[7mcurl -s localhost:$APP_PORT | head -3[27m
+[7mkubectl rollout history -n $NAMESPACE deployment/notes-app[27m[A[A[A[A[A[Akubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v1
+kubectl scale -n $NAMESPACE deployment/notes-app --replicas=2
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s
+./rowcount.sh
+curl -s localhost:$APP_PORT | head -3
+kubectl rollout history -n $NAMESPACE deployment/notes-app
+[?2004ldeployment.apps/notes-app scaled
+Waiting for deployment "notes-app" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "notes-app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "notes-app" successfully rolled out
+total_rows	non_null_body	schema_version
+22	22	1
+deployment.apps/notes-app 
+REVISION  CHANGE-CAUSE
+4         <none>
+5         <none>
+
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ exit
+[?2004lexit
+upgrade-135054252 135054252 mmuskan24 clo835-project
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [7mls -l evidence/[27mls -l evidence/
+[?2004ltotal 68
+-rw-rw-r-- 1 ubuntu ubuntu  1656 Dec  9 03:45 aws-bootstrap-1.log
+-rw-rw-r-- 1 ubuntu docker  1656 Dec  9 06:14 aws-bootstrap-2.log
+-rw-rw-r-- 1 ubuntu ubuntu 36864 Dec  9 06:28 runbook-pass-1.log
+-rw-rw-r-- 1 ubuntu ubuntu 18527 Dec  9 06:28 runbook-pass-2.log
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ clear
+[?2004l[H[2J[3J[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [H[2J]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ source ./lib.sh
+script -q evidence/runbook-pass-3.log
+source ./lib.sh
+echo $NAMESPACE $STUDENT_ID $DOCKERHUB_USER $IMAGE_REPO
+kubectl get all,pvc,secret,cm -n $NAMESPACE
+kubectl get pods -n $NAMESPACE -o wide
+curl -s localhost:$APP_PORT | head -3
+./rowcount.sh
+curl -X POST -d "author=instructor&text=hello" localhost:30080/add
+./rowcount.sh
+source ./lib.sh
+type render
+echo $NAMESPACE $BACKUP_TS
+export TS=$(date +%Y%m%d-%H%M%S); export BACKUP_TS=$TS
+render manifests/60-backup-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/backup-$STUDENT_ID-$TS --timeout=120s
+kubectl logs -n $NAMESPACE job/backup-$STUDENT_ID-$TS
+kubectl exec -n $NAMESPACE backup-reader -- grep -c '^INSERT INTO `notes`' /backup/notesdb-$TS.sql
+[7mkubectl exec -n $NAMESPACE backup-reader -- grep -i 'instructor' /backup/notesdb-$TS.sql[27m
+[7mkubectl cp -n $NAMESPACE backup-reader:/backup/notesdb-$TS.sql ./notesdb-$TS.sql[27m
+[7mkubectl delete job -n $NAMESPACE migrate-v2 --ignore-not-found[27m
+[7mTARGET=2 render manifests/40-migrate-job.yaml | kubectl apply -f -[27m
+[7mkubectl wait -n $NAMESPACE --for=condition=complete job/migrate-v2 --timeout=180s[27m
+[7mkubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v2[27m
+[7mkubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s[27m
+[7m./rowcount.sh[27m
+[7mkubectl exec -n $NAMESPACE deploy/mysql -- bash -c 'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; mysql -uroot notesdb -e "SE[27m[7mL[27m[7mECT id,author,content FROM notes WHERE id>10 AND content IS NULL LIMIT 5; SELECT COUNT(*) AS rows_with_null_content FRO[27m[7mM[27m[7m notes WHERE content IS NULL;"' [27m
+[7m./rowcount.sh[27m
+[7mkubectl rollout resume -n $NAMESPACE deployment/notes-app 2>/dev/null || true[27m
+[7mkubectl rollout undo -n $NAMESPACE deployment/notes-app[27m
+[7mkubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=60s[27m
+[7mkubectl scale -n $NAMESPACE deployment/notes-app --replicas=0[27m
+[7muntil [ -z "$(kubectl get pods -n $NAMESPACE -l app=notes-app -o name)" ]; do sleep 2; done[27m
+[7mexport DUMP_FILE=notesdb-$BACKUP_TS.sql[27m
+[7mkubectl exec -n $NAMESPACE backup-reader -- ls -l /backup[27m
+[7mexport TS=$(date +%Y%m%d-%H%M%S)[27m
+[7mrender manifests/70-restore-job.yaml | kubectl apply -f -[27m
+[7mkubectl wait -n $NAMESPACE --for=condition=complete job/restore-$STUDENT_ID-$TS --timeout=180s[27m
+[7mkubectl logs -n $NAMESPACE job/restore-$STUDENT_ID-$TS[27m
+[7mkubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v1[27m
+[7mkubectl scale -n $NAMESPACE deployment/notes-app --replicas=2[27m
+[7mkubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s[27m
+[7m./rowcount.sh[27m
+[7mcurl -s localhost:$APP_PORT | head -3[27m
+[7mkubectl rollout history -n $NAMESPACE deployment/notes-app[27m
+[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[Akubectl exec -n $NAMESPACE backup-reader -- grep -i 'instructor' /backup/notesdb-$TS.sql
+kubectl cp -n $NAMESPACE backup-reader:/backup/notesdb-$TS.sql ./notesdb-$TS.sql
+kubectl delete job -n $NAMESPACE migrate-v2 --ignore-not-found
+TARGET=2 render manifests/40-migrate-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/migrate-v2 --timeout=180s
+kubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v2
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s
+./rowcount.sh
+kubectl exec -n $NAMESPACE deploy/mysql -- bash -c 'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; mysql -uroot notesdb -e "SELECT id,author,content FROM notes WHERE id>10 AND content IS NULL LIMIT 5; SELECT COUNT(*) AS rows_with_null_content FROM notes WHERE content IS NULL;"'
+./rowcount.sh
+kubectl rollout resume -n $NAMESPACE deployment/notes-app 2>/dev/null || true
+kubectl rollout undo -n $NAMESPACE deployment/notes-app
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=60s
+kubectl scale -n $NAMESPACE deployment/notes-app --replicas=0
+until [ -z "$(kubectl get pods -n $NAMESPACE -l app=notes-app -o name)" ]; do sleep 2; done
+export DUMP_FILE=notesdb-$BACKUP_TS.sql
+kubectl exec -n $NAMESPACE backup-reader -- ls -l /backup
+export TS=$(date +%Y%m%d-%H%M%S)
+render manifests/70-restore-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/restore-$STUDENT_ID-$TS --timeout=180s
+kubectl logs -n $NAMESPACE job/restore-$STUDENT_ID-$TS
+kubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v1
+kubectl scale -n $NAMESPACE deployment/notes-app --replicas=2
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s
+./rowcount.sh
+curl -s localhost:$APP_PORT | head -3
+kubectl rollout history -n $NAMESPACE deployment/notes-app
+[A
+[?2004l[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ [H[2J]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ source ./lib.sh
+script -q evidence/runbook-pass-3.log
+source ./lib.sh
+echo $NAMESPACE $STUDENT_ID $DOCKERHUB_USER $IMAGE_REPO
+kubectl get all,pvc,secret,cm -n $NAMESPACE
+kubectl get pods -n $NAMESPACE -o wide
+curl -s localhost:$APP_PORT | head -3
+./rowcount.sh
+curl -X POST -d "author=instructor&text=hello" localhost:30080/add
+./rowcount.sh
+source ./lib.sh
+type render
+echo $NAMESPACE $BACKUP_TS
+export TS=$(date +%Y%m%d-%H%M%S); export BACKUP_TS=$TS
+render manifests/60-backup-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/backup-$STUDENT_ID-$TS --timeout=120s
+kubectl logs -n $NAMESPACE job/backup-$STUDENT_ID-$TS
+kubectl exec -n $NAMESPACE backup-reader -- grep -c '^INSERT INTO `notes`' /backup/notesdb-$TS.sql
+[7mkubectl exec -n $NAMESPACE backup-reader -- grep -i 'instructor' /backup/notesdb-$TS.sql[27m
+[7mkubectl cp -n $NAMESPACE backup-reader:/backup/notesdb-$TS.sql ./notesdb-$TS.sql[27m
+[7mkubectl delete job -n $NAMESPACE migrate-v2 --ignore-not-found[27m
+[7mTARGET=2 render manifests/40-migrate-job.yaml | kubectl apply -f -[27m
+[7mkubectl wait -n $NAMESPACE --for=condition=complete job/migrate-v2 --timeout=180s[27m
+[7mkubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v2[27m
+[7mkubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s[27m
+[7m./rowcount.sh[27m
+[7mkubectl exec -n $NAMESPACE deploy/mysql -- bash -c 'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; mysql -uroot notesdb -e "SE[27m[7mL[27m[7mECT id,author,content FROM notes WHERE id>10 AND content IS NULL LIMIT 5; SELECT COUNT(*) AS rows_with_null_content FRO[27m[7mM[27m[7m notes WHERE content IS NULL;"' [27m
+[7m./rowcount.sh[27m
+[7mkubectl rollout resume -n $NAMESPACE deployment/notes-app 2>/dev/null || true[27m
+[7mkubectl rollout undo -n $NAMESPACE deployment/notes-app[27m
+[7mkubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=60s[27m
+[7mkubectl scale -n $NAMESPACE deployment/notes-app --replicas=0[27m
+[7muntil [ -z "$(kubectl get pods -n $NAMESPACE -l app=notes-app -o name)" ]; do sleep 2; done[27m
+[7mexport DUMP_FILE=notesdb-$BACKUP_TS.sql[27m
+[7mkubectl exec -n $NAMESPACE backup-reader -- ls -l /backup[27m
+[7mexport TS=$(date +%Y%m%d-%H%M%S)[27m
+[7mrender manifests/70-restore-job.yaml | kubectl apply -f -[27m
+[7mkubectl wait -n $NAMESPACE --for=condition=complete job/restore-$STUDENT_ID-$TS --timeout=180s[27m
+[7mkubectl logs -n $NAMESPACE job/restore-$STUDENT_ID-$TS[27m
+[7mkubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v1[27m
+[7mkubectl scale -n $NAMESPACE deployment/notes-app --replicas=2[27m
+[7mkubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s[27m
+[7m./rowcount.sh[27m
+[7mcurl -s localhost:$APP_PORT | head -3[27m
+[7mkubectl rollout history -n $NAMESPACE deployment/notes-app[27m
+[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[A[Akubectl exec -n $NAMESPACE backup-reader -- grep -i 'instructor' /backup/notesdb-$TS.sql
+kubectl cp -n $NAMESPACE backup-reader:/backup/notesdb-$TS.sql ./notesdb-$TS.sql
+kubectl delete job -n $NAMESPACE migrate-v2 --ignore-not-found
+TARGET=2 render manifests/40-migrate-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/migrate-v2 --timeout=180s
+kubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v2
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s
+./rowcount.sh
+kubectl exec -n $NAMESPACE deploy/mysql -- bash -c 'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; mysql -uroot notesdb -e "SELECT id,author,content FROM notes WHERE id>10 AND content IS NULL LIMIT 5; SELECT COUNT(*) AS rows_with_null_content FROM notes WHERE content IS NULL;"'
+./rowcount.sh
+kubectl rollout resume -n $NAMESPACE deployment/notes-app 2>/dev/null || true
+kubectl rollout undo -n $NAMESPACE deployment/notes-app
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=60s
+kubectl scale -n $NAMESPACE deployment/notes-app --replicas=0
+until [ -z "$(kubectl get pods -n $NAMESPACE -l app=notes-app -o name)" ]; do sleep 2; done
+export DUMP_FILE=notesdb-$BACKUP_TS.sql
+kubectl exec -n $NAMESPACE backup-reader -- ls -l /backup
+export TS=$(date +%Y%m%d-%H%M%S)
+render manifests/70-restore-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/restore-$STUDENT_ID-$TS --timeout=180s
+kubectl logs -n $NAMESPACE job/restore-$STUDENT_ID-$TS
+kubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v1
+kubectl scale -n $NAMESPACE deployment/notes-app --replicas=2
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s
+./rowcount.sh
+curl -s localhost:$APP_PORT | head -3
+kubectl rollout history -n $NAMESPACE deployment/notes-app[C
+[?2004l[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ exit
+[?2004lexit
+upgrade-135054252 135054252 mmuskan24 clo835-project
+NAME                                          READY   STATUS      RESTARTS   AGE
+pod/backup-135054252-20261209-061548-dwskk    0/1     Completed   0          13m
+pod/backup-135054252-20261209-062458-zgn7x    0/1     Completed   0          4m26s
+pod/backup-reader                             1/1     Running     0          14m
+pod/migrate-v1-vmd9r                          0/1     Completed   0          14m
+pod/migrate-v2-89k8g                          0/1     Completed   0          3m54s
+pod/mysql-7ff5c978bb-zhsq7                    1/1     Running     0          15m
+pod/notes-app-5c48dc6746-hmfjf                1/1     Running     0          61s
+pod/notes-app-5c48dc6746-s7q2t                1/1     Running     0          61s
+pod/restore-135054252-20261209-062016-7cj8f   0/1     Completed   0          9m8s
+pod/restore-135054252-20261209-062755-6kr9f   0/1     Completed   0          89s
+pod/seed-135054252-rq2nl                      0/1     Completed   0          14m
+
+NAME                    TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/mysql           ClusterIP   10.100.208.151   <none>        3306/TCP       15m
+service/notes-app-svc   NodePort    10.103.28.247    <none>        80:30080/TCP   14m
+
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/mysql       1/1     1            1           15m
+deployment.apps/notes-app   2/2     2            2           14m
+
+NAME                                   DESIRED   CURRENT   READY   AGE
+replicaset.apps/mysql-7ff5c978bb       1         1         1       15m
+replicaset.apps/notes-app-5c48dc6746   2         2         2       14m
+replicaset.apps/notes-app-74b76f674c   0         0         0       12m
+
+NAME                                          STATUS     COMPLETIONS   DURATION   AGE
+job.batch/backup-135054252-20261209-061548    Complete   1/1           3s         13m
+job.batch/backup-135054252-20261209-062458    Complete   1/1           3s         4m26s
+job.batch/migrate-v1                          Complete   1/1           3s         14m
+job.batch/migrate-v2                          Complete   1/1           33s        3m54s
+job.batch/restore-135054252-20261209-062016   Complete   1/1           3s         9m8s
+job.batch/restore-135054252-20261209-062755   Complete   1/1           4s         89s
+job.batch/seed-135054252                      Complete   1/1           4s         14m
+
+NAME                                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/backup-135054252       Bound    pvc-f89a3ddf-92c2-4826-9940-b7b82dc43183   1Gi        RWO            local-path     <unset>                 15m
+persistentvolumeclaim/mysql-data-135054252   Bound    pvc-e6a0908f-ae76-4d1d-b98a-aaf8335e5435   1Gi        RWO            local-path     <unset>                 15m
+
+NAME                           TYPE     DATA   AGE
+secret/mysql-creds-135054252   Opaque   3      15m
+
+NAME                         DATA   AGE
+configmap/db-config          2      15m
+configmap/kube-root-ca.crt   1      15m
+configmap/migrations         2      15m
+configmap/seed-sql           1      15m
+NAME                                      READY   STATUS      RESTARTS   AGE     IP            NODE          NOMINATED NODE   READINESS GATES
+backup-135054252-20261209-061548-dwskk    0/1     Completed   0          13m     10.244.1.39   workernode1   <none>           <none>
+backup-135054252-20261209-062458-zgn7x    0/1     Completed   0          4m26s   10.244.1.47   workernode1   <none>           <none>
+backup-reader                             1/1     Running     0          14m     10.244.1.38   workernode1   <none>           <none>
+migrate-v1-vmd9r                          0/1     Completed   0          14m     10.244.1.33   workernode1   <none>           <none>
+migrate-v2-89k8g                          0/1     Completed   0          3m54s   10.244.1.48   workernode1   <none>           <none>
+mysql-7ff5c978bb-zhsq7                    1/1     Running     0          15m     10.244.1.32   workernode1   <none>           <none>
+notes-app-5c48dc6746-hmfjf                1/1     Running     0          61s     10.244.1.53   workernode1   <none>           <none>
+notes-app-5c48dc6746-s7q2t                1/1     Running     0          61s     10.244.1.54   workernode1   <none>           <none>
+restore-135054252-20261209-062016-7cj8f   0/1     Completed   0          9m8s    10.244.1.44   workernode1   <none>           <none>
+restore-135054252-20261209-062755-6kr9f   0/1     Completed   0          89s     10.244.1.52   workernode1   <none>           <none>
+seed-135054252-rq2nl                      0/1     Completed   0          14m     10.244.1.34   workernode1   <none>           <none>
+<!doctype html><title>Served by 135054252 - app v1 - schema v1</title>
+<h1>Served by 135054252 - app v1 - schema v1</h1>
+<p>22 notes</p>
+total_rows	non_null_body	schema_version
+22	22	1
+<!doctype html>
+<html lang=en>
+<title>Redirecting...</title>
+<h1>Redirecting...</h1>
+<p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link.
+total_rows	non_null_body	schema_version
+23	23	1
+render is a function
+render () 
+{ 
+    sed -e "s|{{STUDENT_ID}}|${STUDENT_ID}|g" -e "s|{{NAMESPACE}}|${NAMESPACE}|g" -e "s|{{DOCKERHUB_USER}}|${DOCKERHUB_USER}|g" -e "s|{{IMAGE_REPO}}|${IMAGE_REPO}|g" -e "s|{{STORAGE_CLASS}}|${STORAGE_CLASS}|g" -e "s|{{TS}}|${TS:-}|g" -e "s|{{TARGET}}|${TARGET:-}|g" -e "s|{{DUMP_FILE}}|${DUMP_FILE:-}|g" "$@"
+}
+upgrade-135054252
+job.batch/backup-135054252-20261209-062924 created
+job.batch/backup-135054252-20261209-062924 condition met
+-rw-r--r-- 1 root root 4957 Dec  9 06:29 /backup/notesdb-20261209-062924.sql
+notes rows in dump: 23
+schema_version rows in dump: 1
+23
+INSERT INTO `notes` VALUES (21,'instructor','hello','2026-12-09 06:15:17');
+INSERT INTO `notes` VALUES (22,'instructor','hello','2026-12-09 06:23:29');
+INSERT INTO `notes` VALUES (23,'instructor','hello','2026-12-09 06:29:24');
+tar: removing leading '/' from member names
+job.batch "migrate-v2" deleted from upgrade-135054252 namespace
+job.batch/migrate-v2 created
+^[[Ajob.batch/migrate-v2 condition met
+^[[Bdeployment.apps/notes-app image updated
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "notes-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "notes-app" rollout to finish: 1 old replicas are pending termination...
+deployment "notes-app" successfully rolled out
+total_rows	non_null_content	schema_version
+23	10	2
+id	author	content
+11	135054252	NULL
+12	135054252	NULL
+13	135054252	NULL
+14	135054252	NULL
+15	135054252	NULL
+rows_with_null_content
+13
+total_rows	non_null_content	schema_version
+23	10	2
+Warning: resource deployments/notes-app was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/notes-app rolled back
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+error: timed out waiting for the condition
+deployment.apps/notes-app scaled
+total 24
+-rw-r--r--    1 root     root          4805 Dec  9 06:15 notesdb-20261209-061548.sql
+-rw-r--r--    1 root     root          4881 Dec  9 06:24 notesdb-20261209-062458.sql
+-rw-r--r--    1 root     root          4957 Dec  9 06:29 notesdb-20261209-062924.sql
+job.batch/restore-135054252-20261209-063106 created
+job.batch/restore-135054252-20261209-063106 condition met
+replaying /backup/notesdb-20261209-062924.sql
+total_rows	non_null_body
+23	23
+schema_version
+1
+deployment.apps/notes-app scaled
+Waiting for deployment "notes-app" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "notes-app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "notes-app" successfully rolled out
+total_rows	non_null_body	schema_version
+23	23	1
+deployment.apps/notes-app 
+REVISION  CHANGE-CAUSE
+6         <none>
+7         <none>
+
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ kubectl rollout history -n $NAMESPACE deployment/notes-app[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Kexit
+[?2004lexit
+upgrade-135054252 135054252 mmuskan24 clo835-project
+NAME                                          READY   STATUS      RESTARTS   AGE
+pod/backup-135054252-20261209-061548-dwskk    0/1     Completed   0          15m
+pod/backup-135054252-20261209-062458-zgn7x    0/1     Completed   0          6m26s
+pod/backup-135054252-20261209-062924-mbjvd    0/1     Completed   0          2m
+pod/backup-reader                             1/1     Running     0          16m
+pod/migrate-v1-vmd9r                          0/1     Completed   0          16m
+pod/migrate-v2-t84t5                          0/1     Completed   0          116s
+pod/mysql-7ff5c978bb-zhsq7                    1/1     Running     0          17m
+pod/notes-app-5c48dc6746-kwrm8                1/1     Running     0          14s
+pod/notes-app-5c48dc6746-nmbwh                1/1     Running     0          14s
+pod/restore-135054252-20261209-062016-7cj8f   0/1     Completed   0          11m
+pod/restore-135054252-20261209-062755-6kr9f   0/1     Completed   0          3m29s
+pod/restore-135054252-20261209-063106-4xs5m   0/1     Completed   0          17s
+pod/seed-135054252-rq2nl                      0/1     Completed   0          16m
+
+NAME                    TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/mysql           ClusterIP   10.100.208.151   <none>        3306/TCP       17m
+service/notes-app-svc   NodePort    10.103.28.247    <none>        80:30080/TCP   16m
+
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/mysql       1/1     1            1           17m
+deployment.apps/notes-app   2/2     2            2           16m
+
+NAME                                   DESIRED   CURRENT   READY   AGE
+replicaset.apps/mysql-7ff5c978bb       1         1         1       17m
+replicaset.apps/notes-app-5c48dc6746   2         2         2       16m
+replicaset.apps/notes-app-74b76f674c   0         0         0       14m
+
+NAME                                          STATUS     COMPLETIONS   DURATION   AGE
+job.batch/backup-135054252-20261209-061548    Complete   1/1           3s         15m
+job.batch/backup-135054252-20261209-062458    Complete   1/1           3s         6m26s
+job.batch/backup-135054252-20261209-062924    Complete   1/1           3s         2m
+job.batch/migrate-v1                          Complete   1/1           3s         16m
+job.batch/migrate-v2                          Complete   1/1           33s        116s
+job.batch/restore-135054252-20261209-062016   Complete   1/1           3s         11m
+job.batch/restore-135054252-20261209-062755   Complete   1/1           4s         3m29s
+job.batch/restore-135054252-20261209-063106   Complete   1/1           4s         18s
+job.batch/seed-135054252                      Complete   1/1           4s         16m
+
+NAME                                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/backup-135054252       Bound    pvc-f89a3ddf-92c2-4826-9940-b7b82dc43183   1Gi        RWO            local-path     <unset>                 17m
+persistentvolumeclaim/mysql-data-135054252   Bound    pvc-e6a0908f-ae76-4d1d-b98a-aaf8335e5435   1Gi        RWO            local-path     <unset>                 17m
+
+NAME                           TYPE     DATA   AGE
+secret/mysql-creds-135054252   Opaque   3      17m
+
+NAME                         DATA   AGE
+configmap/db-config          2      17m
+configmap/kube-root-ca.crt   1      17m
+configmap/migrations         2      17m
+configmap/seed-sql           1      17m
+NAME                                      READY   STATUS      RESTARTS   AGE     IP            NODE          NOMINATED NODE   READINESS GATES
+backup-135054252-20261209-061548-dwskk    0/1     Completed   0          15m     10.244.1.39   workernode1   <none>           <none>
+backup-135054252-20261209-062458-zgn7x    0/1     Completed   0          6m26s   10.244.1.47   workernode1   <none>           <none>
+backup-135054252-20261209-062924-mbjvd    0/1     Completed   0          2m      10.244.1.55   workernode1   <none>           <none>
+backup-reader                             1/1     Running     0          16m     10.244.1.38   workernode1   <none>           <none>
+migrate-v1-vmd9r                          0/1     Completed   0          16m     10.244.1.33   workernode1   <none>           <none>
+migrate-v2-t84t5                          0/1     Completed   0          116s    10.244.1.56   workernode1   <none>           <none>
+mysql-7ff5c978bb-zhsq7                    1/1     Running     0          17m     10.244.1.32   workernode1   <none>           <none>
+notes-app-5c48dc6746-kwrm8                1/1     Running     0          14s     10.244.1.61   workernode1   <none>           <none>
+notes-app-5c48dc6746-nmbwh                1/1     Running     0          14s     10.244.1.62   workernode1   <none>           <none>
+restore-135054252-20261209-062016-7cj8f   0/1     Completed   0          11m     10.244.1.44   workernode1   <none>           <none>
+restore-135054252-20261209-062755-6kr9f   0/1     Completed   0          3m29s   10.244.1.52   workernode1   <none>           <none>
+restore-135054252-20261209-063106-4xs5m   0/1     Completed   0          17s     10.244.1.60   workernode1   <none>           <none>
+seed-135054252-rq2nl                      0/1     Completed   0          16m     10.244.1.34   workernode1   <none>           <none>
+<!doctype html><title>Served by 135054252 - app v1 - schema v1</title>
+<h1>Served by 135054252 - app v1 - schema v1</h1>
+<p>23 notes</p>
+total_rows	non_null_body	schema_version
+23	23	1
+<!doctype html>
+<html lang=en>
+<title>Redirecting...</title>
+<h1>Redirecting...</h1>
+<p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link.
+total_rows	non_null_body	schema_version
+24	24	1
+render is a function
+render () 
+{ 
+    sed -e "s|{{STUDENT_ID}}|${STUDENT_ID}|g" -e "s|{{NAMESPACE}}|${NAMESPACE}|g" -e "s|{{DOCKERHUB_USER}}|${DOCKERHUB_USER}|g" -e "s|{{IMAGE_REPO}}|${IMAGE_REPO}|g" -e "s|{{STORAGE_CLASS}}|${STORAGE_CLASS}|g" -e "s|{{TS}}|${TS:-}|g" -e "s|{{TARGET}}|${TARGET:-}|g" -e "s|{{DUMP_FILE}}|${DUMP_FILE:-}|g" "$@"
+}
+upgrade-135054252
+job.batch/backup-135054252-20261209-063124 created
+^C-rw-r--r-- 1 root root 5033 Dec  9 06:31 /backup/notesdb-20261209-063124.sql
+notes rows in dump: 24
+schema_version rows in dump: 1
+24
+INSERT INTO `notes` VALUES (21,'instructor','hello','2026-12-09 06:15:17');
+INSERT INTO `notes` VALUES (22,'instructor','hello','2026-12-09 06:23:29');
+INSERT INTO `notes` VALUES (23,'instructor','hello','2026-12-09 06:29:24');
+INSERT INTO `notes` VALUES (24,'instructor','hello','2026-12-09 06:31:24');
+tar: removing leading '/' from member names
+job.batch "migrate-v2" deleted from upgrade-135054252 namespace
+job.batch/migrate-v2 created
+^Cdeployment.apps/notes-app image updated
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+exit
+^Ctotal_rows	non_null_body	schema_version
+24	24	1
+id	author	content
+11	135054252	NULL
+12	135054252	NULL
+13	135054252	NULL
+14	135054252	NULL
+15	135054252	NULL
+rows_with_null_content
+14
+^C
+Warning: resource deployments/notes-app was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/notes-app rolled back
+Waiting for deployment "notes-app" rollout to finish: 1 old replicas are pending termination...
+deployment "notes-app" successfully rolled out
+deployment.apps/notes-app scaled
+^C
+total 32
+-rw-r--r--    1 root     root          4805 Dec  9 06:15 notesdb-20261209-061548.sql
+-rw-r--r--    1 root     root          4881 Dec  9 06:24 notesdb-20261209-062458.sql
+-rw-r--r--    1 root     root          4957 Dec  9 06:29 notesdb-20261209-062924.sql
+-rw-r--r--    1 root     root          5033 Dec  9 06:31 notesdb-20261209-063124.sql
+^C
+Error from server (NotFound): jobs.batch "restore-135054252-20261209-063140" not found
+error: error from server (NotFound): jobs.batch "restore-135054252-20261209-063140" not found in namespace "upgrade-135054252"
+^C
+deployment.apps/notes-app scaled
+^C
+total_rows	non_null_body	schema_version
+24	24	1
+^C
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ ^C[?2004l[?2004h[?2004l
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ ^C[?2004l[?2004h[?2004l
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ c[Kcd evidence/
+[?2004l[?2004h]0;ubuntu@masternode: ~/clo835-project/evidence[01;32mubuntu@masternode[00m:[01;34m~/clo835-project/evidence[00m$ ls
+[?2004laws-bootstrap-1.log  aws-bootstrap-2.log  runbook-pass-1.log  runbook-pass-2.log  runbook-pass-3.log
+[?2004h]0;ubuntu@masternode: ~/clo835-project/evidence[01;32mubuntu@masternode[00m:[01;34m~/clo835-project/evidence[00m$ cat runbook-pass-3.log 
+[?2004lScript started on 2026-12-09 06:29:20+00:00 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="120" LINES="30"]
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-09 06:29:24+00:00 [COMMAND_EXIT_CODE="0"]
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             t notesdb -e "SELECT id,author,content FROM notes WHERE id>10 AND content IS NULL LIMIT 5; SELECT COUNT(*) AS rows_with_null_content FROM notes WHERE content IS NULL;"'
+./rowcount.sh
+kubectl rollout resume -n $NAMESPACE deployment/notes-app 2>/dev/null || true
+kubectl rollout undo -n $NAMESPACE deployment/notes-app
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=60s
+kubectl scale -n $NAMESPACE deployment/notes-app --replicas=0
+until [ -z "$(kubectl get pods -n $NAMESPACE -l app=notes-app -o name)" ]; do sleep 2; done
+export DUMP_FILE=notesdb-$BACKUP_TS.sql
+kubectl exec -n $NAMESPACE backup-reader -- ls -l /backup
+export TS=$(date +%Y%m%d-%H%M%S)
+render manifests/70-restore-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/restore-$STUDENT_ID-$TS --timeout=180s
+kubectl logs -n $NAMESPACE job/restore-$STUDENT_ID-$TS
+kubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v1
+kubectl scale -n $NAMESPACE deployment/notes-app --replicas=2
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s
+./rowcount.sh
+curl -s localhost:$APP_PORT | head -3
+kubectl rollout history -n $NAMESPACE deployment/notes-app[C
+[?2004l[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ exit
+[?2004lexit
+upgrade-135054252 135054252 mmuskan24 clo835-project
+NAME                                          READY   STATUS      RESTARTS   AGE
+pod/backup-135054252-20261209-061548-dwskk    0/1     Completed   0          13m
+pod/backup-135054252-20261209-062458-zgn7x    0/1     Completed   0          4m26s
+pod/backup-reader                             1/1     Running     0          14m
+pod/migrate-v1-vmd9r                          0/1     Completed   0          14m
+pod/migrate-v2-89k8g                          0/1     Completed   0          3m54s
+pod/mysql-7ff5c978bb-zhsq7                    1/1     Running     0          15m
+pod/notes-app-5c48dc6746-hmfjf                1/1     Running     0          61s
+pod/notes-app-5c48dc6746-s7q2t                1/1     Running     0          61s
+pod/restore-135054252-20261209-062016-7cj8f   0/1     Completed   0          9m8s
+pod/restore-135054252-20261209-062755-6kr9f   0/1     Completed   0          89s
+pod/seed-135054252-rq2nl                      0/1     Completed   0          14m
+
+NAME                    TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/mysql           ClusterIP   10.100.208.151   <none>        3306/TCP       15m
+service/notes-app-svc   NodePort    10.103.28.247    <none>        80:30080/TCP   14m
+
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/mysql       1/1     1            1           15m
+deployment.apps/notes-app   2/2     2            2           14m
+
+NAME                                   DESIRED   CURRENT   READY   AGE
+replicaset.apps/mysql-7ff5c978bb       1         1         1       15m
+replicaset.apps/notes-app-5c48dc6746   2         2         2       14m
+replicaset.apps/notes-app-74b76f674c   0         0         0       12m
+
+NAME                                          STATUS     COMPLETIONS   DURATION   AGE
+job.batch/backup-135054252-20261209-061548    Complete   1/1           3s         13m
+job.batch/backup-135054252-20261209-062458    Complete   1/1           3s         4m26s
+job.batch/migrate-v1                          Complete   1/1           3s         14m
+job.batch/migrate-v2                          Complete   1/1           33s        3m54s
+job.batch/restore-135054252-20261209-062016   Complete   1/1           3s         9m8s
+job.batch/restore-135054252-20261209-062755   Complete   1/1           4s         89s
+job.batch/seed-135054252                      Complete   1/1           4s         14m
+
+NAME                                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/backup-135054252       Bound    pvc-f89a3ddf-92c2-4826-9940-b7b82dc43183   1Gi        RWO            local-path     <unset>                 15m
+persistentvolumeclaim/mysql-data-135054252   Bound    pvc-e6a0908f-ae76-4d1d-b98a-aaf8335e5435   1Gi        RWO            local-path     <unset>                 15m
+
+NAME                           TYPE     DATA   AGE
+secret/mysql-creds-135054252   Opaque   3      15m
+
+NAME                         DATA   AGE
+configmap/db-config          2      15m
+configmap/kube-root-ca.crt   1      15m
+configmap/migrations         2      15m
+configmap/seed-sql           1      15m
+NAME                                      READY   STATUS      RESTARTS   AGE     IP            NODE          NOMINATED NODE   READINESS GATES
+backup-135054252-20261209-061548-dwskk    0/1     Completed   0          13m     10.244.1.39   workernode1   <none>           <none>
+backup-135054252-20261209-062458-zgn7x    0/1     Completed   0          4m26s   10.244.1.47   workernode1   <none>           <none>
+backup-reader                             1/1     Running     0          14m     10.244.1.38   workernode1   <none>           <none>
+migrate-v1-vmd9r                          0/1     Completed   0          14m     10.244.1.33   workernode1   <none>           <none>
+migrate-v2-89k8g                          0/1     Completed   0          3m54s   10.244.1.48   workernode1   <none>           <none>
+mysql-7ff5c978bb-zhsq7                    1/1     Running     0          15m     10.244.1.32   workernode1   <none>           <none>
+notes-app-5c48dc6746-hmfjf                1/1     Running     0          61s     10.244.1.53   workernode1   <none>           <none>
+notes-app-5c48dc6746-s7q2t                1/1     Running     0          61s     10.244.1.54   workernode1   <none>           <none>
+restore-135054252-20261209-062016-7cj8f   0/1     Completed   0          9m8s    10.244.1.44   workernode1   <none>           <none>
+restore-135054252-20261209-062755-6kr9f   0/1     Completed   0          89s     10.244.1.52   workernode1   <none>           <none>
+seed-135054252-rq2nl                      0/1     Completed   0          14m     10.244.1.34   workernode1   <none>           <none>
+<!doctype html><title>Served by 135054252 - app v1 - schema v1</title>
+<h1>Served by 135054252 - app v1 - schema v1</h1>
+<p>22 notes</p>
+total_rows	non_null_body	schema_version
+22	22	1
+<!doctype html>
+<html lang=en>
+<title>Redirecting...</title>
+<h1>Redirecting...</h1>
+<p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link.
+total_rows	non_null_body	schema_version
+23	23	1
+render is a function
+render () 
+{ 
+    sed -e "s|{{STUDENT_ID}}|${STUDENT_ID}|g" -e "s|{{NAMESPACE}}|${NAMESPACE}|g" -e "s|{{DOCKERHUB_USER}}|${DOCKERHUB_USER}|g" -e "s|{{IMAGE_REPO}}|${IMAGE_REPO}|g" -e "s|{{STORAGE_CLASS}}|${STORAGE_CLASS}|g" -e "s|{{TS}}|${TS:-}|g" -e "s|{{TARGET}}|${TARGET:-}|g" -e "s|{{DUMP_FILE}}|${DUMP_FILE:-}|g" "$@"
+}
+upgrade-135054252
+job.batch/backup-135054252-20261209-062924 created
+job.batch/backup-135054252-20261209-062924 condition met
+-rw-r--r-- 1 root root 4957 Dec  9 06:29 /backup/notesdb-20261209-062924.sql
+notes rows in dump: 23
+schema_version rows in dump: 1
+23
+INSERT INTO `notes` VALUES (21,'instructor','hello','2026-12-09 06:15:17');
+INSERT INTO `notes` VALUES (22,'instructor','hello','2026-12-09 06:23:29');
+INSERT INTO `notes` VALUES (23,'instructor','hello','2026-12-09 06:29:24');
+tar: removing leading '/' from member names
+job.batch "migrate-v2" deleted from upgrade-135054252 namespace
+job.batch/migrate-v2 created
+^[[Ajob.batch/migrate-v2 condition met
+^[[Bdeployment.apps/notes-app image updated
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "notes-app" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "notes-app" rollout to finish: 1 old replicas are pending termination...
+deployment "notes-app" successfully rolled out
+total_rows	non_null_content	schema_version
+23	10	2
+id	author	content
+11	135054252	NULL
+12	135054252	NULL
+13	135054252	NULL
+14	135054252	NULL
+15	135054252	NULL
+rows_with_null_content
+13
+total_rows	non_null_content	schema_version
+23	10	2
+Warning: resource deployments/notes-app was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/notes-app rolled back
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+error: timed out waiting for the condition
+deployment.apps/notes-app scaled
+total 24
+-rw-r--r--    1 root     root          4805 Dec  9 06:15 notesdb-20261209-061548.sql
+-rw-r--r--    1 root     root          4881 Dec  9 06:24 notesdb-20261209-062458.sql
+-rw-r--r--    1 root     root          4957 Dec  9 06:29 notesdb-20261209-062924.sql
+job.batch/restore-135054252-20261209-063106 created
+job.batch/restore-135054252-20261209-063106 condition met
+replaying /backup/notesdb-20261209-062924.sql
+total_rows	non_null_body
+23	23
+schema_version
+1
+deployment.apps/notes-app scaled
+Waiting for deployment "notes-app" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "notes-app" rollout to finish: 1 of 2 updated replicas are available...
+deployment "notes-app" successfully rolled out
+total_rows	non_null_body	schema_version
+23	23	1
+deployment.apps/notes-app 
+REVISION  CHANGE-CAUSE
+6         <none>
+7         <none>
+
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ kubectl rollout history -n $NAMESPACE deployment/notes-app[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Kexit
+[?2004lexit
+
+Script done on 2026-12-09 06:31:24+00:00 [COMMAND_EXIT_CODE="0"]
+[?2004h]0;ubuntu@masternode: ~/clo835-project/evidence[01;32mubuntu@masternode[00m:[01;34m~/clo835-project/evidence[00m$ cat runbook-pass-3.log 
+[?2004lScript started on 2026-12-09 06:29:20+00:00 [TERM="xterm-256color" TTY="/dev/pts/2" COLUMNS="120" LINES="30"]
+[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ exit
+[?2004lexit
+
+Script done on 2026-12-09 06:29:24+00:00 [COMMAND_EXIT_CODE="0"]
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             t notesdb -e "SELECT id,author,content FROM notes WHERE id>10 AND content IS NULL LIMIT 5; SELECT COUNT(*) AS rows_with_null_content FROM notes WHERE content IS NULL;"'
+./rowcount.sh
+kubectl rollout resume -n $NAMESPACE deployment/notes-app 2>/dev/null || true
+kubectl rollout undo -n $NAMESPACE deployment/notes-app
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=60s
+kubectl scale -n $NAMESPACE deployment/notes-app --replicas=0
+until [ -z "$(kubectl get pods -n $NAMESPACE -l app=notes-app -o name)" ]; do sleep 2; done
+export DUMP_FILE=notesdb-$BACKUP_TS.sql
+kubectl exec -n $NAMESPACE backup-reader -- ls -l /backup
+export TS=$(date +%Y%m%d-%H%M%S)
+render manifests/70-restore-job.yaml | kubectl apply -f -
+kubectl wait -n $NAMESPACE --for=condition=complete job/restore-$STUDENT_ID-$TS --timeout=180s
+kubectl logs -n $NAMESPACE job/restore-$STUDENT_ID-$TS
+kubectl set image -n $NAMESPACE deployment/notes-app app=$DOCKERHUB_USER/$IMAGE_REPO:v1
+kubectl scale -n $NAMESPACE deployment/notes-app --replicas=2
+kubectl rollout status -n $NAMESPACE deployment/notes-app --timeout=120s
+./rowcount.sh
+curl -s localhost:$APP_PORT | head -3
+kubectl rollout history -n $NAMESPACE deployment/notes-app[C
+[?2004l[?2004h]0;ubuntu@masternode: ~/clo835-project[01;32mubuntu@masternode[00m:[01;34m~/clo835-project[00m$ exit
+[?2004lexit
+upgrade-135054252 135054252 mmuskan24 clo835-project
+NAME                                          READY   STATUS      RESTARTS   AGE
+pod/backup-135054252-20261209-061548-dwskk    0/1     Completed   0          13m
+pod/backup-135054252-20261209-062458-zgn7x    0/1     Completed   0          4m26s
+pod/backup-reader                             1/1     Running     0          14m
+pod/migrate-v1-vmd9r                          0/1     Completed   0          14m
+pod/migrate-v2-89k8g                          0/1     Completed   0          3m54s
+pod/mysql-7ff5c978bb-zhsq7                    1/1     Running     0          15m
+pod/notes-app-5c48dc6746-hmfjf                1/1     Running     0          61s
+pod/notes-app-5c48dc6746-s7q2t                1/1     Running     0          61s
+pod/restore-135054252-20261209-062016-7cj8f   0/1     Completed   0          9m8s
+pod/restore-135054252-20261209-062755-6kr9f   0/1     Completed   0          89s
+pod/seed-135054252-rq2nl                      0/1     Completed   0          14m
+
+NAME                    TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/mysql           ClusterIP   10.100.208.151   <none>        3306/TCP       15m
+service/notes-app-svc   NodePort    10.103.28.247    <none>        80:30080/TCP   14m
+
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/mysql       1/1     1            1           15m
+deployment.apps/notes-app   2/2     2            2           14m
+
+NAME                                   DESIRED   CURRENT   READY   AGE
+replicaset.apps/mysql-7ff5c978bb       1         1         1       15m
+replicaset.apps/notes-app-5c48dc6746   2         2         2       14m
+replicaset.apps/notes-app-74b76f674c   0         0         0       12m
+
+NAME                                          STATUS     COMPLETIONS   DURATION   AGE
+job.batch/backup-135054252-20261209-061548    Complete   1/1           3s         13m
+job.batch/backup-135054252-20261209-062458    Complete   1/1           3s         4m26s
+job.batch/migrate-v1                          Complete   1/1           3s         14m
+job.batch/migrate-v2                          Complete   1/1           33s        3m54s
+job.batch/restore-135054252-20261209-062016   Complete   1/1           3s         9m8s
+job.batch/restore-135054252-20261209-062755   Complete   1/1           4s         89s
+job.batch/seed-135054252                      Complete   1/1           4s         14m
+
+NAME                                         STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/backup-135054252       Bound    pvc-f89a3ddf-92c2-4826-9940-b7b82dc43183   1Gi        RWO            local-path     <unset>                 15m
+persistentvolumeclaim/mysql-data-135054252   Bound    pvc-e6a0908f-ae76-4d1d-b98a-aaf8335e5435   1Gi        RWO            local-path     <unset>                 15m
+
+NAME                           TYPE     DATA   AGE
+secret/mysql-creds-135054252   Opaque   3      15m
+
+NAME                         DATA   AGE
+configmap/db-config          2      15m
+configmap/kube-root-ca.crt   1      15m
+configmap/migrations         2      15m
+configmap/seed-sql           1      15m
+NAME                                      READY   STATUS      RESTARTS   AGE     IP            NODE          NOMINATED NODE   READINESS GATES
+backup-135054252-20261209-061548-dwskk    0/1     Completed   0          13m     10.244.1.39   workernode1   <none>           <none>
+backup-135054252-20261209-062458-zgn7x    0/1     Completed   0          4m26s   10.244.1.47   workernode1   <none>           <none>
+backup-reader                             1/1     Running     0          14m     10.244.1.38   workernode1   <none>           <none>
+migrate-v1-vmd9r                          0/1     Completed   0          14m     10.244.1.33   workernode1   <none>           <none>
+migrate-v2-89k8g                          0/1     Completed   0          3m54s   10.244.1.48   workernode1   <none>           <none>
+mysql-7ff5c978bb-zhsq7                    1/1     Running     0          15m     10.244.1.32   workernode1   <none>           <none>
+notes-app-5c48dc6746-hmfjf                1/1     Running     0          61s     10.244.1.53   workernode1   <none>           <none>
+notes-app-5c48dc6746-s7q2t                1/1     Running     0          61s     10.244.1.54   workernode1   <none>           <none>
+restore-135054252-20261209-062016-7cj8f   0/1     Completed   0          9m8s    10.244.1.44   workernode1   <none>           <none>
+restore-135054252-20261209-062755-6kr9f   0/1     Completed   0          89s     10.244.1.52   workernode1   <none>           <none>
+seed-135054252-rq2nl                      0/1     Completed   0          14m     10.244.1.34   workernode1   <none>           <none>
+<!doctype html><title>Served by 135054252 - app v1 - schema v1</title>
+<h1>Served by 135054252 - app v1 - schema v1</h1>
+<p>22 notes</p>
+total_rows	non_null_body	schema_version
+22	22	1
+<!doctype html>
+<html lang=en>
+<title>Redirecting...</title>
+<h1>Redirecting...</h1>
+<p>You should be redirected automatically to the target URL: <a href="/">/</a>. If not, click the link.
+total_rows	non_null_body	schema_version
+23	23	1
+render is a function
+render () 
+{ 
+    sed -e "s|{{STUDENT_ID}}|${STUDENT_ID}|g" -e "s|{{NAMESPACE}}|${NAMESPACE}|g" -e "s|{{DOCKERHUB_USER}}|${DOCKERHUB_USER}|g" -e "s|{{IMAGE_REPO}}|${IMAGE_REPO}|g" -e "s|{{STORAGE_CLASS}}|${STORAGE_CLASS}|g" -e "s|{{TS}}|${TS:-}|g" -e "s|{{TARGET}}|${TARGET:-}|g" -e "s|{{DUMP_FILE}}|${DUMP_FILE:-}|g" "$@"
+}
+upgrade-135054252
+job.batch/backup-135054252-20261209-062924 created
+job.batch/backup-135054252-20261209-062924 condition met
+-rw-r--r-- 1 root root 4957 Dec  9 06:29 /backup/notesdb-20261209-062924.sql
+notes rows in dump: 23
+schema_version rows in dump: 1
+23
+INSERT INTO `notes` VALUES (21,'instructor','hello','2026-12-09 06:15:17');
+INSERT INTO `notes` VALUES (22,'instructor','hello','2026-12-09 06:23:29');
+INSERT INTO `notes` VALUES (23,'instructor','hello','2026-12-09 06:29:24');
+tar: removing leading '/' from member names
+job.batch "migrate-v2" deleted from upgrade-135054252 namespace
+job.batch/migrate-v2 created
+^[[Ajob.batch/migrate-v2 condition met
+^[[Bdeployment.apps/notes-app image updated
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "notes-app" rollout to
